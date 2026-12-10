@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark light"><title>Post Mortem — Diario de vida</title>
+<style>
+:root{color-scheme:dark;--bg:#101311;--panel:#191e1b;--border:#333d36;--text:#f1f4ef;--muted:#a8b6ad;--accent:#b5e3a2;--ink:#152213}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:36px 20px 60px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--border);padding-bottom:24px}h1{font-size:24px;letter-spacing:.12em;margin:0}h2{font-size:21px;margin:0 0 16px}p{margin:8px 0}small,.muted{color:var(--muted)}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:12px;color:var(--accent);font-weight:700}.hero{padding:30px 0}.hero h2{font-size:clamp(26px,5vw,48px);letter-spacing:-.04em;margin:5px 0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}.stat,.panel{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px}.stat strong{display:block;font-size:28px}.layout{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}label{display:block;font-size:13px;color:var(--muted);margin:16px 0 6px}input,textarea,select,button{font:inherit}input,textarea,select{width:100%;border:1px solid var(--border);border-radius:10px;padding:11px;background:var(--bg);color:var(--text)}textarea{resize:vertical;min-height:150px}button,.button{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:10px;padding:10px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font:inherit;text-decoration:none}button:hover,.button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:700}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.button:focus-within{outline:2px solid var(--accent);outline-offset:3px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.entry{width:100%;display:block;text-align:left;margin-top:9px;padding:13px;background:var(--bg);overflow-wrap:anywhere}.entry.active{border-color:var(--accent)}.entry strong,.entry span{display:block}.entry span{color:var(--muted);font-size:13px}.empty{color:var(--muted);padding:12px 0}.notice{margin-top:22px;font-size:13px;color:var(--muted)}.status{min-height:24px;font-size:13px;color:var(--accent)}.danger{color:#ffb4ad}.file{position:absolute;width:1px;height:1px;opacity:0}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.split{display:flex;justify-content:space-between;align-items:center;gap:8px}.split h2{margin:0}@media(max-width:720px){.layout{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:23px}header{align-items:flex-start;flex-direction:column}}@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f5f7f2;--panel:#fff;--border:#d6ded3;--text:#182319;--muted:#536356;--accent:#356c3c;--ink:#fff}.danger{color:#a72b23}}
+</style>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3f1e9;
+  --panel: #fffdf8;
+  --border: #e4e1d7;
+  --text: #26332b;
+  --muted: #737b72;
+  --accent: #52775d;
+  --ink: #fffdf8;
+  --shadow: 0 14px 36px rgb(46 57 43 / 6%);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 10% 0%, rgb(213 224 202 / 52%), transparent 36rem),
+    var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+main { max-width: 1160px; padding: 28px 24px 64px; }
+header { border-color: var(--border); padding-bottom: 20px; }
+h1 { font-size: 15px; letter-spacing: .2em; }
+h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; }
+small, .muted { color: var(--muted); }
+.eyebrow { color: var(--accent); }
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 30px 0 22px;
+  padding: 36px 40px;
+  border: 1px solid #dfe5d8;
+  border-radius: 26px;
+  background: linear-gradient(115deg, #e8eee1, #f8f6ed 72%);
+}
+.hero::after {
+  position: absolute;
+  z-index: -1;
+  top: -105px;
+  right: -15px;
+  width: 310px;
+  height: 310px;
+  border: 1px solid rgb(82 119 93 / 14%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 28px rgb(82 119 93 / 4%), 0 0 0 58px rgb(82 119 93 / 3%);
+  content: "";
+}
+.hero > * { position: relative; z-index: 1; }
+.hero h2 { max-width: 680px; margin: 8px 0; font-size: clamp(32px, 5vw, 54px); line-height: 1.08; }
+.hero p { margin-top: 12px; }
+
+.stats { gap: 14px; margin-bottom: 20px; }
+.stat, .panel {
+  border-color: var(--border);
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.stat { padding: 18px 20px; }
+.stat strong { margin-top: 4px; color: var(--accent); font-family: Georgia, "Times New Roman", serif; font-size: 30px; }
+.layout { gap: 18px; }
+.panel { padding: 24px; }
+.split { margin-bottom: 6px; }
+
+input, textarea, select {
+  border-color: #dedfd6;
+  border-radius: 12px;
+  background: #fbfaf6;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(82 119 93 / 12%);
+  outline: none;
+}
+textarea { min-height: 170px; }
+label { margin-top: 18px; color: #566258; font-weight: 600; }
+
+button, .button {
+  border-color: var(--border);
+  border-radius: 12px;
+  background: #f7f6f0;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+button:hover, .button:hover { border-color: var(--accent); }
+button:not(:disabled):hover, .button:hover { transform: translateY(-1px); }
+button.primary { background: var(--accent); color: #fff; }
+button.primary:hover { background: #42644c; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .button:focus-within {
+  outline: 3px solid rgb(82 119 93 / 35%);
+  outline-offset: 2px;
+}
+.entry { border-color: transparent; background: #f8f7f2; }
+.entry:hover { background: #eff3ea; }
+.entry.active { border-color: var(--accent); background: #edf2e8; }
+.empty { padding: 18px 12px; }
+.notice { line-height: 1.7; }
+hr { border-color: var(--border) !important; }
+
+@media (max-width: 720px) {
+  main { padding: 18px 14px 40px; }
+  .hero { margin: 20px 0 16px; padding: 28px 24px; border-radius: 20px; }
+  .hero::after { right: -180px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat:last-child { grid-column: 1 / -1; }
+  .panel { padding: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+</style>
+</head><body><main>
+<header><div><h1>POST MORTEM</h1><small>Mi vida, un día a la vez.</small></div><div class="toolbar"><button id="export">Exportar respaldo</button><label class="button" style="margin:0">Importar respaldo<input class="file" type="file" id="import" accept=".json,application/json"></label></div></header>
+<section class="hero"><div class="eyebrow">Hoy · <span id="clock"></span></div><h2 id="todayLabel"></h2><p class="muted">Cada día es una nueva página de tu historia.</p></section>
+<section class="stats"><div class="stat"><small>Días registrados</small><strong id="count">0</strong></div><div class="stat"><small>Días vividos*</small><strong id="lived">—</strong></div><div class="stat"><small>Último registro</small><strong id="latest" style="font-size:18px">—</strong></div></section>
+<div class="layout"><section class="panel"><div class="split"><h2>Mi diario</h2><button id="goToday">Ir a hoy</button></div><form id="journal"><label for="date">Fecha del registro</label><input id="date" type="date" required><label for="title">Título del día</label><input id="title" maxlength="200" placeholder="¿Qué título le pondrías a tu día?"><label for="mood">¿Cómo te sentiste?</label><select id="mood"><option value="">Sin seleccionar</option><option>Muy bien</option><option>Bien</option><option>Normal</option><option>Difícil</option><option>Muy difícil</option></select><label for="body">¿Qué pasó hoy?</label><textarea id="body" placeholder="Escribe tus recuerdos, experiencias o aprendizajes..."></textarea><label for="gratitude">Algo que quiero recordar</label><input id="gratitude" maxlength="1000" placeholder="Un momento, una persona, una reflexión..."><div class="actions"><button type="submit" class="primary">Guardar registro</button><button type="button" id="delete" class="danger">Eliminar registro</button></div><p id="status" class="status" role="status" aria-live="polite"></p></form></section>
+<section class="panel"><h2>Línea de vida</h2><input id="search" type="search" placeholder="Buscar en tus registros" aria-label="Buscar en tus registros"><div id="history"></div><hr style="border:0;border-top:1px solid var(--border);margin:22px 0"><h2>Mi perfil</h2><label for="birth">Fecha de nacimiento (opcional)</label><input id="birth" type="date"><p class="notice">*Días transcurridos desde tu nacimiento, sin proyecciones de esperanza de vida.</p><p id="profileStatus" class="status" role="status"></p></section></div>
+<p class="notice">Versión local: los registros se guardan en este navegador. No se envían a un servidor ni se sincronizan entre dispositivos. No están cifrados por la aplicación. Exporta respaldos regularmente y evita guardar información sensible en equipos compartidos.</p></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), KEY='post-mortem-v1', fields=['title','mood','body','gratitude'], moods=['','Muy bien','Bien','Normal','Difícil','Muy difícil'];
+const dateKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dateObj=s=>new Date(s+'T12:00:00');
+const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(dateObj(s))&&dateKey(dateObj(s))===s;
+const fmt=(s,full=false)=>new Intl.DateTimeFormat('es-CL',full?{weekday:'long',day:'numeric',month:'long',year:'numeric'}:{day:'2-digit',month:'short',year:'numeric'}).format(dateObj(s));
+let state={birth:'',entries:{}}, loadError='';try{const raw=localStorage.getItem(KEY);if(raw)state=validate(JSON.parse(raw));}catch(e){loadError='No se pudo leer el almacenamiento local. Revisa los permisos o importa un respaldo.';}
+let selected=dateKey(), lastToday=selected, dirty=false;
+function validate(o){if(!o||typeof o!=='object'||!o.entries||typeof o.entries!=='object'||Array.isArray(o.entries))throw Error('Formato inválido');const entries={};for(const [k,v] of Object.entries(o.entries)){if(!validDate(k)||!v||typeof v!=='object')throw Error('Registro inválido');entries[k]={};for(const f of fields){if(v[f]!==undefined&&typeof v[f]!=='string')throw Error('Campo inválido');entries[k][f]=v[f]||'';}if(!moods.includes(entries[k].mood))throw Error('Estado de ánimo inválido');}return {birth:validDate(o.birth)?o.birth:'',entries};}
+function persist(next){try{localStorage.setItem(KEY,JSON.stringify(next));state=next;return true;}catch(e){$('status').textContent='No se pudo guardar. Revisa el espacio o los permisos de almacenamiento.';return false;}}
+function render(){const keys=Object.keys(state.entries).sort().reverse();$('count').textContent=keys.length;$('latest').textContent=keys.length?fmt(keys[0]):'—';const today=dateKey();const days=s=>Date.UTC(...s.split('-').map((x,i)=>Number(x)-(i===1?1:0)))/86400000;$('lived').textContent=state.birth&&state.birth<=today?new Intl.NumberFormat('es-CL').format(days(today)-days(state.birth)):'—';const q=$('search').value.toLocaleLowerCase('es');const list=$('history');list.replaceChildren();for(const k of keys){const e=state.entries[k];if(q&&!([k,fmt(k),...fields.map(f=>e[f])].join(' ').toLocaleLowerCase('es').includes(q)))continue;const b=document.createElement('button');b.type='button';b.className='entry'+(selected===k?' active':'');const strong=document.createElement('strong'),sub=document.createElement('span');strong.textContent=e.title||'Día sin título';sub.textContent=fmt(k)+(e.mood?' · '+e.mood:'');b.append(strong,sub);b.onclick=()=>navigate(k);list.append(b);}if(!list.children.length){const p=document.createElement('p');p.className='empty';p.textContent=q?'No se encontraron registros.':'Todavía no hay registros guardados.';list.append(p);}}
+function openDay(k){selected=k;$('date').value=k;for(const f of fields)$(f).value=state.entries[k]?.[f]||'';dirty=false;$('status').textContent='';$('delete').disabled=!state.entries[k];render();}
+function navigate(k){if(!validDate(k)||k>dateKey()){$('date').value=selected;return;}if(dirty&&!confirm('Tienes cambios sin guardar. ¿Quieres descartarlos?')){$('date').value=selected;return;}openDay(k);}
+function tick(){const now=new Date(),today=dateKey(now);$('todayLabel').textContent=fmt(today,true);$('clock').textContent=new Intl.DateTimeFormat('es-CL',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(now);$('date').max=today;$('birth').max=today;if(today!==lastToday){if(selected===lastToday&&!dirty)openDay(today);else if(selected===lastToday&&dirty)$('status').textContent='Cambió el día. Guarda tu registro anterior antes de ir a hoy.';lastToday=today;render();}}
+for(const f of fields)$(f).addEventListener('input',()=>{dirty=true;$('status').textContent='Cambios sin guardar';});$('date').addEventListener('change',e=>navigate(e.target.value));$('goToday').onclick=()=>navigate(dateKey());$('search').oninput=render;
+$('journal').onsubmit=e=>{e.preventDefault();const entry=Object.fromEntries(fields.map(f=>[f,$(f).value.trim()]));if(!Object.values(entry).some(Boolean)){$('status').textContent='Escribe algo antes de guardar.';return;}if(persist({...state,entries:{...state.entries,[selected]:entry}})){dirty=false;$('status').textContent='Registro guardado.';$('delete').disabled=false;render();}};
+$('delete').onclick=()=>{if(!state.entries[selected]||!confirm('¿Eliminar este registro definitivamente?'))return;const entries={...state.entries};delete entries[selected];if(persist({...state,entries})){openDay(selected);$('status').textContent='Registro eliminado.';}};
+$('birth').onchange=e=>{const v=e.target.value;if(v&&(!validDate(v)||v>dateKey())){e.target.value=state.birth;return;}if(persist({...state,birth:v})){$('profileStatus').textContent='Perfil guardado.';render();}else{e.target.value=state.birth;$('profileStatus').textContent='No se pudo guardar el perfil.';}};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='post-mortem-respaldo-'+dateKey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('import').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const imported=validate(JSON.parse(await f.text()));if(confirm('Se combinarán los registros. Si existe una fecha duplicada, se usará la versión del respaldo. Los cambios sin guardar se descartarán. ¿Continuar?')){if(persist({birth:imported.birth||state.birth,entries:{...state.entries,...imported.entries}})){$('birth').value=state.birth;openDay(selected);$('status').textContent='Respaldo importado.';}}}catch(err){$('status').textContent='El archivo no es un respaldo válido.';}finally{e.target.value='';}};
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});$('birth').value=state.birth;openDay(selected);tick();setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});if(loadError)$('status').textContent=loadError;
+</script></body></html>
